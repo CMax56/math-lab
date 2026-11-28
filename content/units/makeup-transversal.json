@@ -5,6 +5,13 @@
   "strand": "makeup",
   "status": "starter",
   "related": ["parallel-perpendicular"],
+  "video": {
+    "title": "Video lesson: Angles formed by a transversal",
+    "src": "videos/angles-transversal.mp4",
+    "poster": "videos/angles-transversal.jpg",
+    "minutes": 7,
+    "note": "Watch first, then try the practice problems."
+  },
   "practice": [
     {
       "id": "mt-p01",

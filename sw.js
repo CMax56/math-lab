@@ -1,6 +1,6 @@
 /* Math Lab service worker: offline cache for same-origin files only.
  * Bump VERSION whenever app files change so phones pick up the update. */
-var VERSION = 'mathlab-v11';
+var VERSION = 'mathlab-v12';
 
 var CORE = [
   './',
@@ -66,6 +66,8 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // never touch other sites
+  // Lesson videos: let the browser fetch them directly (iPhone Safari needs range requests); never cache.
+  if (url.pathname.indexOf('/videos/') !== -1) return;
 
   // Content JSON: try the network first so edited units show up, fall back to cache offline.
   if (url.pathname.indexOf('/content/') !== -1 && url.pathname.slice(-5) === '.json') {

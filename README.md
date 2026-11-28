@@ -45,6 +45,8 @@ Every practice item has an inline diagram (`figure`, drawn by `js/figures.js`): 
 
 A unit may have an optional `reference` card, shown at the top of its unit page: `{ "title": "...", "rows": [{ "label": "Product rule", "rule": "x<sup>a</sup> · x<sup>b</sup> = x<sup>a+b</sup>", "note": "optional" }], "foot": "optional" }`. Rules may use `<sup>`, `<sub>`, `<b>`, and `<i>` only; `tools/validate.py` checks this. The Exponent Rules unit uses it for the rules from class.
 
+A unit may also have an optional `video` lesson, shown right after the reference card: `{ "title": "...", "src": "videos/<name>.mp4", "poster": "videos/<name>.jpg", "minutes": 7, "note": "optional plain text" }`. Put the MP4 and its poster in `videos/`; `tools/validate.py` checks the paths, the keys, and that both files exist (set `MATHLAB_SKIP_MEDIA=1` to only warn about missing files). `sw.js` skips everything under `/videos/` so the browser streams it directly (iPhone Safari needs range requests) and the video is never stored in the offline cache, so videos need a connection.
+
 ## Make-up quizzes
 
 `content/app.json` → `makeupQuizzes` lists quizzes the teacher asked to be made up or retaken. They appear in a **Make-up Quizzes** section at the top of the home screen with no setup, and each card links to a focused prep unit (`prepUnit`, for example `makeup-transversal`). Prep units use the `makeup` strand, are not part of any term, and may list `related` regular units.

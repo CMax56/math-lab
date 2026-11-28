@@ -462,6 +462,7 @@
       isPrepUnit(u.id) ? makeupQuizNote() : null,
       relatedLinks(u),
       referenceCard(u.reference),
+      videoCard(u.video),
       u.status === 'starter' ? h('p', { class: 'tag-line' }, h('span', { class: 'tag', text: 'starter set' }), ' Practice content, not official class material.') : null,
       h('p', { class: 'muted', text: u.description || '' }),
       linked.length ? h('section', { class: 'card' }, h('h2', { text: 'Make-up tests for this unit' }),
@@ -501,6 +502,19 @@
     return h('section', { class: 'card ref-card', 'aria-label': ref.title || 'Quick reference' },
       h('h2', { text: ref.title || 'Quick reference' }), dl,
       ref.foot ? h('p', { class: 'muted small ref-foot', html: ref.foot }) : null);
+  }
+
+  /* Optional lesson video: unit.video = { title, src, poster, minutes, note? }.
+   * Files live in videos/ (same origin); sw.js lets /videos/ requests go straight to the network. */
+  function videoCard(v) {
+    if (!v || !v.src) return null;
+    var title = v.title || 'Video lesson';
+    return h('section', { class: 'card video-card', 'aria-label': title },
+      h('h2', { text: title }),
+      h('video', { controls: true, playsinline: true, preload: 'metadata', poster: v.poster || null },
+        h('source', { src: v.src, type: 'video/mp4' })),
+      h('p', { class: 'muted small', text: (v.minutes ? 'About ' + v.minutes + ' minutes · ' : '') + 'captions are built into the video' }),
+      v.note ? h('p', { text: v.note }) : null);
   }
 
   /* Read-only geometry cheat sheet (content/cheatsheet.json).

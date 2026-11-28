@@ -4,6 +4,13 @@
   "description": "When a transversal crosses two parallel lines, the angles pair up. Name the pair (corresponding, alternate interior, alternate exterior, same-side interior, vertical, linear pair), set up equal or add-to-180, and solve for x. Follows the IXL skill D.5 \"Transversals of parallel lines: solve for x\". Figures are described in words: the parallel lines run left to right and each angle is named by its crossing point, above or below the line, and left or right of the transversal.",
   "strand": "geometry",
   "status": "starter",
+  "video": {
+    "title": "Video lesson: Angles formed by a transversal",
+    "src": "videos/angles-transversal.mp4",
+    "poster": "videos/angles-transversal.jpg",
+    "minutes": 7,
+    "note": "Watch first, then try the practice problems."
+  },
   "practice": [
     {
       "id": "trans-p01",

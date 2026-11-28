@@ -25,6 +25,7 @@ Exit code 0 = no errors (warnings allowed), 1 = errors.
 """
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -1308,6 +1309,51 @@ def check_reference(uid, ref):
     check_html(where, ref.get("foot"))
 
 
+VIDEO_KEYS = {"title", "src", "poster", "minutes", "note"}
+VIDEO_PATH = re.compile(r"^videos/[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+def check_video(uid, video):
+    """Optional lesson video on the unit page. Media files must exist unless MATHLAB_SKIP_MEDIA=1."""
+    if video is None:
+        return
+    where = f"{uid}/video"
+    if not isinstance(video, dict):
+        err(f"{where}: must be an object with title, src, poster, minutes")
+        return
+    unknown = sorted(set(video) - VIDEO_KEYS)
+    if unknown:
+        err(f"{where}: unknown key(s) {unknown} (allowed: {sorted(VIDEO_KEYS)})")
+    if not nonempty_str(video.get("title")):
+        err(f"{where}: missing title")
+    for key in ("title", "note"):
+        if key in video and not nonempty_str(video.get(key)):
+            err(f"{where}: {key} must be text")
+        elif "<" in str(video.get(key) or "") or ">" in str(video.get(key) or ""):
+            err(f"{where}: {key} must be plain text")
+    m = video.get("minutes")
+    if isinstance(m, bool) or not isinstance(m, (int, float)) or not math.isfinite(m) or m <= 0:
+        err(f"{where}: minutes must be a positive number")
+    skip_media = os.environ.get("MATHLAB_SKIP_MEDIA") == "1"
+    for key, ext in (("src", ".mp4"), ("poster", ".jpg")):
+        path = video.get(key)
+        if not nonempty_str(path):
+            err(f"{where}: missing {key}")
+            continue
+        if not VIDEO_PATH.match(path) or ".." in path:
+            err(f"{where}: {key} {path!r} must be a relative path directly under videos/")
+            continue
+        if not path.lower().endswith(ext):
+            err(f"{where}: {key} {path!r} must end in {ext}")
+            continue
+        if not (ROOT / path).is_file():
+            msg = f"{where}: {key} file {path} is missing"
+            if skip_media:
+                warn(msg + " (MATHLAB_SKIP_MEDIA=1, not failing)")
+            else:
+                err(msg + " (add the file, or set MATHLAB_SKIP_MEDIA=1 to only warn)")
+
+
 def check_cheatsheet(unit_ids):
     """Read-only geometry cheat sheet. Shape only; the page renders the strings as text."""
     path = CONTENT / "cheatsheet.json"
@@ -1499,6 +1545,7 @@ def check_content():
             check_html(where, card.get("back"))
             check_figure(uid, "flashcards", card, where)
         check_reference(uid, unit.get("reference"))
+        check_video(uid, unit.get("video"))
         for r in unit.get("related") or []:
             if r not in unit_files:
                 err(f"{uid}: related unit {r!r} is not in the app.json units list")
